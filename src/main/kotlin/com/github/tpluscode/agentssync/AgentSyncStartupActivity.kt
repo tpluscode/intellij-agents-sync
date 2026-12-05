@@ -17,7 +17,7 @@ class AgentSyncStartupActivity : ProjectActivity {
 
     override suspend fun execute(project: Project) {
         if (initialized.compareAndSet(false, true)) {
-            AgentFileManager.getInstance().initialize()
+            AgentFileManager.getInstance().initialize(project)
             AgentMcpServerService.getInstance().start()
         }
     }

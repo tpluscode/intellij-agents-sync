@@ -6,6 +6,7 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.RoamingType
 import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.SettingsCategory
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import java.util.concurrent.locks.ReentrantLock
@@ -18,7 +19,8 @@ import kotlin.concurrent.withLock
 @Service(Service.Level.APP)
 @State(
     name = "com.github.tpluscode.agentssync.AgentSyncSettings",
-    storages = [Storage(value = "agents-sync.xml", roamingType = RoamingType.DEFAULT)]
+    storages = [Storage(value = "agents-sync.xml", roamingType = RoamingType.DEFAULT)],
+    category = SettingsCategory.TOOLS
 )
 class AgentSyncSettingsService : PersistentStateComponent<AgentSyncState> {
 
@@ -49,7 +51,7 @@ class AgentSyncSettingsService : PersistentStateComponent<AgentSyncState> {
             content = loadedState.content
         }
 
-        if (previousHash != newHash && content.isNotEmpty()) {
+        if (previousHash != newHash) {
             notifyContentUpdated(content, "Settings Sync", "Synchronized from JetBrains Cloud")
         }
     }
