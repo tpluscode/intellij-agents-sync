@@ -2,6 +2,7 @@ plugins {
     id("java")
     kotlin("jvm") version "2.0.21"
     id("org.jetbrains.intellij.platform") version "2.20.1"
+    id("org.jetbrains.changelog") version "2.5.0"
 }
 
 group = "com.github.tpluscode.agentssync"
