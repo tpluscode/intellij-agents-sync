@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/tpluscode/intellij-agents-sync/compare/intellij-agents-sync-v1.0.1...intellij-agents-sync-v1.0.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* Handle AGENTS.md sync conflicts and stale local files ([2a35a1a](https://github.com/tpluscode/intellij-agents-sync/commit/2a35a1acdd5b6599d8bbecd02f4b84cf72f9ca37))
+
 ## [1.0.1](https://github.com/tpluscode/intellij-agents-sync/compare/intellij-agents-sync-v1.0.0...intellij-agents-sync-v1.0.1) (2026-11-12)
 
 
