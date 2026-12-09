@@ -58,6 +58,11 @@
                     class="com.github.tpluscode.agentssync.actions.ForceSyncAgentsAction"
                     text="Sync Global AGENTS.md"
                     description="Manually synchronize system AGENTS.md with disk and cloud settings"/>
+
+            <action id="AgentsSync.OpenSettings"
+                    class="com.github.tpluscode.agentssync.actions.OpenAgentSyncSettingsAction"
+                    text="Settings..."
+                    description="Open Agents Sync settings"/>
         </group>
 
         <!-- Right-Click Context Menu in Code Editor -->
