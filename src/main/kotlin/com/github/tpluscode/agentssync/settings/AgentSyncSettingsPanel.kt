@@ -5,6 +5,11 @@ import com.github.tpluscode.agentssync.model.AgentSymlinkConfig
 import com.github.tpluscode.agentssync.model.AgentSyncState
 import com.github.tpluscode.agentssync.service.AgentFileManager
 import com.github.tpluscode.agentssync.service.AgentSyncSettingsService
+import com.intellij.diff.DiffManager
+import com.intellij.diff.DiffRequestFactory
+import com.intellij.diff.merge.MergeResult
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.ProjectManager
@@ -86,14 +91,24 @@ class AgentSyncSettingsPanel {
 
     // History Table
     private val historyTableModel = object : DefaultTableModel(
-        arrayOf("Date / Time", "Author", "Message", "Snapshot ID"), 0
+        arrayOf("Compare", "Date / Time", "Author", "Message", "Snapshot ID"), 0
     ) {
-        override fun getColumnClass(columnIndex: Int): Class<*> = java.lang.String::class.java
-        override fun isCellEditable(row: Int, column: Int): Boolean = false
+        override fun getColumnClass(columnIndex: Int): Class<*> =
+            if (columnIndex == 0) java.lang.Boolean::class.java else java.lang.String::class.java
+
+        override fun isCellEditable(row: Int, column: Int): Boolean = column == 0
+
+        override fun setValueAt(aValue: Any?, row: Int, column: Int) {
+            if (column == 0 && aValue == true && (0 until rowCount).count { getValueAt(it, 0) == true } >= 2) {
+                return
+            }
+            super.setValueAt(aValue, row, column)
+        }
     }
     private val historyTable = JBTable(historyTableModel).apply {
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
         fillsViewportHeight = true
+        columnModel.getColumn(0).preferredWidth = 65
     }
 
     private var currentSnapshots: List<AgentHistorySnapshot> = emptyList()
@@ -237,10 +252,16 @@ class AgentSyncSettingsPanel {
                         restoreSelectedSnapshot()
                     }
                 }
-                val viewDiffBtn = JButton("Preview Snapshot Content").apply {
+                val compareBtn = JButton("Compare Snapshots").apply {
+                    isEnabled = false
                     addActionListener {
-                        viewSelectedSnapshotContent()
+                        compareSelectedSnapshots()
                     }
+                }
+                historyTableModel.addTableModelListener {
+                    compareBtn.isEnabled = (0 until historyTableModel.rowCount).count {
+                        historyTableModel.getValueAt(it, 0) == true
+                    } == 2
                 }
                 val clearBtn = JButton("Clear History").apply {
                     addActionListener {
@@ -256,7 +277,7 @@ class AgentSyncSettingsPanel {
                     }
                 }
                 add(restoreBtn)
-                add(viewDiffBtn)
+                add(compareBtn)
                 add(clearBtn)
             }
             add(historyActions, BorderLayout.NORTH)
@@ -350,22 +371,41 @@ class AgentSyncSettingsPanel {
         }
     }
 
-    private fun viewSelectedSnapshotContent() {
-        val selectedRow = historyTable.selectedRow
-        if (selectedRow < 0 || selectedRow >= currentSnapshots.size) {
-            Messages.showWarningDialog("Please select a snapshot to view.", "No Selection")
+    private fun compareSelectedSnapshots() {
+        val selectedSnapshots = (0 until historyTableModel.rowCount)
+            .filter { historyTableModel.getValueAt(it, 0) == true }
+            .mapNotNull { currentSnapshots.getOrNull(it) }
+            .sortedBy { it.timestamp }
+        if (selectedSnapshots.size != 2) {
+            Messages.showWarningDialog("Select exactly two snapshots to compare.", "No Selection")
             return
         }
 
-        val snapshot = currentSnapshots[selectedRow]
-        Messages.showInputDialog(
+        val olderSnapshot = selectedSnapshots[0]
+        val newerSnapshot = selectedSnapshots[1]
+        val outputDocument = EditorFactory.getInstance().createDocument(olderSnapshot.content)
+        val mergeRequest = DiffRequestFactory.getInstance().createMergeRequest(
+            ProjectManager.getInstance().openProjects.firstOrNull(),
             null,
-            "Snapshot details from ${formatDate(snapshot.timestamp)} by ${snapshot.author}:\n${snapshot.message}",
-            "Snapshot Content Viewer",
-            null,
-            snapshot.content,
-            null
-        )
+            outputDocument,
+            listOf(olderSnapshot.content, olderSnapshot.content, newerSnapshot.content),
+            "Compare AGENTS.md Snapshots",
+            listOf("Older Snapshot", "Comparison Base", "Newer Snapshot")
+        ) { result ->
+            if (result != MergeResult.CANCEL) {
+                val mergedContent = outputDocument.text
+                AgentSyncSettingsService.getInstance().updateContent(
+                    mergedContent,
+                    "Snapshot Comparison",
+                    "Compared snapshots from ${formatDate(olderSnapshot.timestamp)} and ${formatDate(newerSnapshot.timestamp)}"
+                )
+                contentTextArea.text = mergedContent
+                refreshHistoryTable()
+            }
+        }
+        ApplicationManager.getApplication().invokeLater {
+            DiffManager.getInstance().showMerge(ProjectManager.getInstance().openProjects.firstOrNull(), mergeRequest)
+        }
     }
 
     private fun applyTableChangesToCurrentSymlinks() {
@@ -466,6 +506,7 @@ class AgentSyncSettingsPanel {
         for (snapshot in currentSnapshots) {
             historyTableModel.addRow(
                 arrayOf(
+                    false,
                     formatDate(snapshot.timestamp),
                     snapshot.author,
                     snapshot.message,

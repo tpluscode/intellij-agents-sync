@@ -69,7 +69,8 @@ Saving changes (`Cmd + S` or auto-save) writes to the local file and queues the 
 ### History & Rollback
 1. Open **Settings** -> **Tools** -> **Agents Sync (AGENTS.md)**.
 2. Switch to the **History & Snapshots** tab.
-3. Select any historical snapshot and click **Restore Selected Snapshot** or **Preview Snapshot Content**.
+3. Select one historical snapshot and click **Restore Selected Snapshot** to roll back.
+4. Check two snapshots and click **Compare Snapshots** to open IntelliJ's merge tool, where you can choose individual changes and save the result as the current `AGENTS.md` content.
 
 ### Managing Agent Symlinks
 Agents Sync automatically creates and maintains symlinks pointing from native agent configurations to the designated shared `AGENTS.md`:
