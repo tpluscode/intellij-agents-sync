@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/tpluscode/intellij-agents-sync/compare/intellij-agents-sync-v1.0.2...intellij-agents-sync-v1.1.0) (2026-12-09)
+
+
+### Features
+
+* Add action to open Agents Sync settings ([081608c](https://github.com/tpluscode/intellij-agents-sync/commit/081608cbcd6463d71af67a0ac006a4d8277c1e3f))
+* Compare historical snapshots with merge tool ([9f3d7e1](https://github.com/tpluscode/intellij-agents-sync/commit/9f3d7e11d3d817950cce9ab371d2648bf8357574))
+
 ## [1.0.2](https://github.com/tpluscode/intellij-agents-sync/compare/intellij-agents-sync-v1.0.1...intellij-agents-sync-v1.0.2) (2026-12-05)
 
 
