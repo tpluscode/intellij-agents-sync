@@ -15,6 +15,10 @@ on:
         default: 'default'
   workflow_dispatch:
     inputs:
+      ref:
+        description: 'Git ref to checkout, such as a release tag'
+        required: true
+        type: string
       channel:
         description: 'Target Marketplace Channel (default or eap)'
         required: true

@@ -136,7 +136,7 @@ The repository includes pre-configured GitHub Actions workflows in `.github/work
 
 2. **`publish.yml` (CD):**
    - Reusable workflow that verifies, signs, and publishes the plugin to JetBrains Marketplace.
-   - Can be triggered manually via `workflow_dispatch` (e.g. for EAP releases) or automatically called by `release-please.yml`.
+   - Can be triggered manually via `workflow_dispatch` with a tag or ref (e.g. for EAP releases) or automatically called by `release-please.yml`.
    - Requires repository secrets configured in **GitHub -> Settings -> Secrets and variables -> Actions**:
      - `PUBLISH_TOKEN`: JetBrains Marketplace upload token.
      - `CERTIFICATE_CHAIN`: (Optional) Plugin signing certificate chain.
@@ -144,8 +144,8 @@ The repository includes pre-configured GitHub Actions workflows in `.github/work
      - `PRIVATE_KEY_PASSWORD`: (Optional) Private key password.
 
 3. **`release-please.yml` (Release Orchestration):**
-   - Maintains automated Release PRs based on Conventional Commits.
-   - On Release PR merge, automatically creates the GitHub Release tag and invokes `publish.yml` to deploy the artifact to JetBrains Marketplace.
+   - After a successful Build for a same-repository push to `main`, maintains automated Release PRs based on Conventional Commits.
+   - Creates GitHub releases for merged Release PRs and invokes `publish.yml` only when the release commit matches the verified commit.
 
 ## Automated Releases & Release Please
 
@@ -155,8 +155,10 @@ This repository uses **Google Release Please** (`release-please-action`) alongsi
    - `fix: ...` -> triggers automated **patch** bump (e.g. `1.0.1`)
    - `feat: ...` -> triggers automated **minor** bump (e.g. `1.1.0`)
    - `feat!: ...` or `BREAKING CHANGE:` -> triggers automated **major** bump (e.g. `2.0.0`)
-2. **Automated Release PR:** On pushes to `main`, Release Please automatically maintains an open Release PR that bumps `pluginVersion` in `gradle.properties` and updates `CHANGELOG.md`.
-3. **Automated Deployment:** Merging the Release PR automatically tags the repository, creates a GitHub Release, and publishes the verified plugin directly to the JetBrains Marketplace.
+2. **Automated Release PR:** After a successful Build for a push to `main`, Release Please maintains an open Release PR that bumps `pluginVersion` in `gradle.properties` and updates `CHANGELOG.md`.
+3. **Automated Deployment:** After a Release PR is merged and Build succeeds, Release Please creates a tag and GitHub Release. Publishing runs only if the release SHA matches the commit Build verified, and checks out that SHA for deployment to JetBrains Marketplace.
+
+Concurrent pushes can cause the SHA check to block publication after the GitHub Release has already been created. Verify the intended release tag and commit and confirm that commit has passed Build before recovering through the manual Publish workflow. Manual publishing accepts a tag or ref and bypasses the automatic build-and-test gate, although it still runs plugin verification.
 
 ---
 
