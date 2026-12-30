@@ -41,6 +41,7 @@
 
         <!-- Document Save Listener -->
         <fileDocumentManagerListener implementation="com.github.tpluscode.agentssync.editor.AgentFileDocumentListener"/>
+        <nonProjectFileWritingAccessExtension implementation="com.github.tpluscode.agentssync.editor.GlobalAgentFileWritingAccessExtension"/>
     </extensions>
 
     <actions>
