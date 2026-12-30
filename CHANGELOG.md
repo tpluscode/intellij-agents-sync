@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/tpluscode/intellij-agents-sync/compare/intellij-agents-sync-v1.1.0...intellij-agents-sync-v1.1.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* Automatically allow editing the configured global AGENTS.md file without IDE prompt ([8c342f7](https://github.com/tpluscode/intellij-agents-sync/commit/8c342f75cb9c5969b8cd4086603cdb099bb9be89))
+* Editing local `AGENTS.md` would overwrite the global file ([3f1e6b5](https://github.com/tpluscode/intellij-agents-sync/commit/3f1e6b578efcde56d0d13ce53dc37fc4f35340e0))
+
 ## [1.1.0](https://github.com/tpluscode/intellij-agents-sync/compare/intellij-agents-sync-v1.0.2...intellij-agents-sync-v1.1.0) (2026-12-09)
 
 
