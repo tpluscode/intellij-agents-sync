@@ -6,6 +6,11 @@ import com.intellij.openapi.editor.Document
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileDocumentManagerListener
 import com.intellij.openapi.vfs.VirtualFile
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.InvalidPathException
+import java.nio.file.Path
 
 /**
  * Listens to document save events in IntelliJ editor tabs to synchronize changes
@@ -18,12 +23,39 @@ class AgentFileDocumentListener : FileDocumentManagerListener {
         val virtualFile: VirtualFile = fileDocumentManager.getFile(document) ?: return
         val localTargetFile = AgentFileManager.getInstance().getLocalFile()
 
-        if (virtualFile.path == localTargetFile.absolutePath || virtualFile.name.equals("AGENTS.md", ignoreCase = true)) {
+        if (virtualFile.isInLocalFileSystem && isGlobalFile(virtualFile.path, localTargetFile)) {
             val updatedText = document.text
             val settings = AgentSyncSettingsService.getInstance()
             if (settings.getContent() != updatedText) {
                 settings.updateContent(updatedText, "Editor Tab", "Edited via IntelliJ Markdown Editor")
             }
+        }
+    }
+
+    internal fun isGlobalFile(filePath: String, localTargetFile: File): Boolean {
+        val documentPath = try {
+            Path.of(filePath).toAbsolutePath().normalize()
+        } catch (_: InvalidPathException) {
+            return false
+        } catch (_: SecurityException) {
+            return false
+        }
+        val targetPath = try {
+            localTargetFile.toPath().toAbsolutePath().normalize()
+        } catch (_: InvalidPathException) {
+            return false
+        } catch (_: SecurityException) {
+            return false
+        }
+
+        if (documentPath == targetPath) return true
+
+        return try {
+            Files.isSameFile(documentPath, targetPath)
+        } catch (_: IOException) {
+            false
+        } catch (_: SecurityException) {
+            false
         }
     }
 }
